@@ -90,6 +90,8 @@ interface Market {
      *
      * You cannot execute more than 10 deals during one tick.
      *
+     * For orders of room resources, the order's room has to be connected to `yourRoomName` in the current tick. See {@link Game.map.hasTerminalConnection}.
+     *
      * @param orderId The order ID as provided in Game.market.orders
      * @param amount The amount of resources to transfer.
      * @param yourRoomName The name of your room which has to contain an active Terminal with enough amount of energy.
@@ -98,6 +100,7 @@ interface Market {
      * @returns One of the following error codes:
      * - OK: The operation has been scheduled successfully.
      * - ERR_NOT_OWNER: You don't have a terminal in the target room.
+     * - ERR_NO_PATH: The order's room is not connected to your room in this tick.
      * - ERR_NOT_ENOUGH_RESOURCES: You don't have enough credits or resource units.
      * - ERR_FULL: You cannot execute more than 10 deals during one tick.
      * - ERR_INVALID_ARGS: The arguments provided are invalid.
@@ -121,9 +124,13 @@ interface Market {
     /**
      * Get other players' orders currently active on the market.
      * @param filter (optional) An object or function that will filter the resulting list using the lodash.filter method.
+     * @param roomName (optional) If specified, only orders of room resources in rooms connected to this room in the current tick are returned. See {@link Game.map.hasTerminalConnection}.
+     * Orders in this room itself are always returned. The room needs neither vision nor a terminal.
+     * Orders of account-bound resources are returned regardless of the room.
+     * If the room name is invalid or lies outside the world, no orders of room resources are returned.
      * @returns An array of objects containing order information.
      */
-    getAllOrders(filter?: OrderFilter | ((o: Order) => boolean)): Order[];
+    getAllOrders(filter?: OrderFilter | ((o: Order) => boolean), roomName?: string): Order[];
     /**
      * Get daily price history of the specified resource on the market for the last 14 days.
      * @param resource One of the {@link MarketResourceConstant RESOURCE_*} constants. If undefined, returns history data for all resources. Optional

@@ -661,6 +661,8 @@ declare const StructureLab: StructureLabConstructor;
 
 /**
  * Sends any resources to a Terminal in another room.
+ *
+ * Terminals in rooms that share a side can always trade. Transfers and market deals between other rooms need a chain of active {@link StructureTerminalNode}s. Use {@link Game.map.hasTerminalConnection} to check it. Connectivity is fixed at the start of each tick. The route of the node chain does not affect the transfer cost.
  */
 interface StructureTerminal extends OwnedStructure<STRUCTURE_TERMINAL> {
     readonly prototype: StructureTerminal;
@@ -679,6 +681,8 @@ interface StructureTerminal extends OwnedStructure<STRUCTURE_TERMINAL> {
     storeCapacity: number;
     /**
      * Sends resource to a Terminal in another room with the specified name.
+     *
+     * The destination room has to be connected to this terminal's room in the current tick. See {@link Game.map.hasTerminalConnection}. The destination terminal is not checked when the method is called. If the destination room has no terminal, nothing is sent.
      * @param resourceType One of the {@link ResourceConstant RESOURCE_*} constants.
      * @param amount The amount of resources to be sent.
      * @param destination The name of the target room. You don't have to gain visibility in this room.
@@ -686,12 +690,33 @@ interface StructureTerminal extends OwnedStructure<STRUCTURE_TERMINAL> {
      * @returns One of the following codes:
      * - OK: The operation has been scheduled successfully.
      * - ERR_NOT_OWNER: You are not the owner of this structure.
+     * - ERR_NO_PATH: The destination room is not connected to this terminal's room in this tick.
      * - ERR_NOT_ENOUGH_RESOURCES: The structure does not have the required amount of resources.
      * - ERR_INVALID_ARGS: The arguments provided are incorrect.
      * - ERR_TIRED: The terminal is still cooling down.
      */
     send(resourceType: ResourceConstant, amount: number, destination: string, description?: string): ScreepsReturnCode;
 }
+
+/**
+ * A non-player structure that relays terminal transfers.
+ *
+ * Every room has one, placed in a wall tile. It repairs itself by {@link TERMINAL_NODE_REPAIR_PER_TICK} hits every tick, up to {@link TERMINAL_NODE_HITS}, and stays active while damaged. Players cannot repair, dismantle, or destroy it. A destroyed node leaves a ruin. When a tick begins with neither a node nor its ruin, a new inactive node appears and becomes active when it reaches full hits.
+ */
+interface StructureTerminalNode extends Structure<STRUCTURE_TERMINAL_NODE> {
+    readonly prototype: StructureTerminalNode;
+
+    /**
+     * Whether this node relays terminal transfers.
+     *
+     * Returns false while the node regrows after a respawn, and true once it is active. {@link Game.map.hasTerminalConnection} uses the nodes that were active at the start of the tick, so a node that activates or is destroyed during the tick does not change connectivity until the next tick.
+     */
+    isActive(): boolean;
+}
+
+interface StructureTerminalNodeConstructor extends _Constructor<StructureTerminalNode>, _ConstructorById<StructureTerminalNode> {}
+
+declare const StructureTerminalNode: StructureTerminalNodeConstructor;
 
 interface StructureTerminalConstructor extends _Constructor<StructureTerminal>, _ConstructorById<StructureTerminal> {}
 
@@ -916,7 +941,7 @@ type AnyStoreStructure =
 /**
  * A discriminated union on {@link Structure.structureType} of all structure types
  */
-type AnyStructure = AnyOwnedStructure | StructureContainer | StructurePortal | StructureRoad | StructureWall;
+type AnyStructure = AnyOwnedStructure | StructureContainer | StructurePortal | StructureRoad | StructureTerminalNode | StructureWall;
 
 /**
  * Map of structure constant to the concrete structure class
@@ -943,6 +968,7 @@ interface ConcreteStructureMap {
     [STRUCTURE_POWER_BANK]: StructurePowerBank;
     [STRUCTURE_PORTAL]: StructurePortal;
     [STRUCTURE_INVADER_CORE]: StructureInvaderCore;
+    [STRUCTURE_TERMINAL_NODE]: StructureTerminalNode;
 }
 
 /**
