@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [v3.5.0] - 2026-12-17
+
+### Added
+
+- Add `StructureTerminalNode`, `STRUCTURE_TERMINAL_NODE`, `TERMINAL_NODE_HITS`, and `TERMINAL_NODE_REPAIR_PER_TICK`. `Game.map.hasTerminalConnection` checks whether two rooms can trade. `StructureTerminal.send` and `Game.market.deal` can return `ERR_NO_PATH`, and `Game.market.getAllOrders` accepts an optional room name, and `Game.map.getRoomLinearDistance`'s `continuous` argument is documented as deprecated by @tiennou in ([#303](https://github.com/screepers/typed-screeps/pull/303))
+- Add a Screeps `Console` interface (`console.log` and `console.logUnsafe`) by @DocDvorak in ([#291](https://github.com/screepers/typed-screeps/pull/291))
+- Add `SIGN_PLANNED_AREA` by @DocDvorak in ([#296](https://github.com/screepers/typed-screeps/pull/296))
+
+### Updated
+
+- Make `console.logUnsafe` required by @DocDvorak in ([#300](https://github.com/screepers/typed-screeps/pull/300))
+- Expose `POWER_INFO[PWR_SHIELD].energy`. `PowerCreep.powers` is `undefined` for powers the creep does not have, and `cooldown` is always a number by @DocDvorak in ([#275](https://github.com/screepers/typed-screeps/pull/275))
+- Rename the `compile` script to `build` and typecheck the generated declarations by @tiennou in ([#293](https://github.com/screepers/typed-screeps/pull/293))
+
+### Fixed
+
+- Narrow `Room.createConstructionSite`'s structure type to `BuildableStructureConstant` by @sparr in ([#286](https://github.com/screepers/typed-screeps/pull/286))
+- Narrow `ConstructionSite.remove` to `OK | ERR_NOT_OWNER` by @DocDvorak in ([#301](https://github.com/screepers/typed-screeps/pull/301))
+
+### Removed
+
+- None
+
 ## [v3.4.0] - 2026-04-25
 
 ### Added
@@ -416,7 +439,9 @@ This version was pushed by DefinitelyTyped maintainers, not present in this repo
 
 - Initial public `npm` release.
 
-[unreleased]: https://github.com/screepers/typed-screeps/compare/v3.3.1...HEAD
+[unreleased]: https://github.com/screepers/typed-screeps/compare/v3.5.0...HEAD
+[v3.5.0]: https://github.com/screepers/typed-screeps/compare/v3.4.0...v3.5.0
+[v3.4.0]: https://github.com/screepers/typed-screeps/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/screepers/typed-screeps/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/screepers/typed-screeps/compare/v3.2.4...v3.3.0
 [3.2.4]: https://github.com/screepers/typed-screeps/compare/v3.2.2...v3.2.4
