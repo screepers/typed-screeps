@@ -61,8 +61,8 @@ interface GameMap {
      * You can use this function to estimate the energy cost of sending resources through terminals, or using observers and nukes.
      * @param roomName1 The name of the first room.
      * @param roomName2 The name of the second room.
-     * @param continuous Whether to treat the world map continuous on borders. Set to true if you
-     *                   want to calculate the trade or terminal send cost. Default is false.
+     * @param continuous Deprecated and will be removed. Whether to treat the world map continuous on borders. Default is false.
+     *                   No game mechanic uses the wrapped distance. Terminal transfer costs use the distance without it.
      */
     getRoomLinearDistance(roomName1: string, roomName2: string, continuous?: boolean): number;
     /**
@@ -96,6 +96,18 @@ interface GameMap {
      * For example, for a world with rooms from W50N50 to E50S50 this method will return 102.
      */
     getWorldSize(): number;
+
+    /**
+     * Check whether terminals in the two rooms can trade with each other in the current tick.
+     *
+     * A room is connected to itself and to the rooms that share a side with it. Other rooms are connected when each of them shares a side with a room that has an active {@link StructureTerminalNode}, and those nodes belong to one chain of active nodes in rooms that share sides. Rooms that only meet at a corner are not joined. Neither room needs vision or a terminal.
+     *
+     * The result is fixed for the tick. It uses the nodes that were active at the start of the tick.
+     * @param roomName1 The name of the first room.
+     * @param roomName2 The name of the second room.
+     * @returns Whether the rooms are connected. `false` when a room name is invalid or the room lies outside the world.
+     */
+    hasTerminalConnection(roomName1: string, roomName2: string): boolean;
 
     /**
      * Check if the room is available to move into.

@@ -405,7 +405,8 @@ function resources(o: GenericStore): ResourceConstant[] {
 
     const amountToBuy = 2000;
     const maxTransferEnergyCost = 500;
-    const orders = Game.market.getAllOrders({ type: ORDER_SELL, resourceType: RESOURCE_GHODIUM });
+    const globalOrders = Game.market.getAllOrders({ type: ORDER_SELL, resourceType: RESOURCE_GHODIUM });
+    const orders = Game.market.getAllOrders({ type: ORDER_SELL, resourceType: RESOURCE_GHODIUM }, "W1N1");
 
     for (const i of orders) {
         if (i.roomName) {
@@ -1065,6 +1066,31 @@ function resources(o: GenericStore): ResourceConstant[] {
         const heap = Game.cpu.getHeapStatistics!();
         heap.total_heap_size;
     }
+}
+
+// StructureTerminalNode
+
+{
+    const nodes: StructureTerminalNode[] = room.find(FIND_STRUCTURES, {
+        filter: (s): s is StructureTerminalNode => s.structureType === STRUCTURE_TERMINAL_NODE,
+    });
+
+    const node = nodes[0];
+    if (node && !node.isActive()) {
+        const ticksToActivate: number = Math.ceil((node.hitsMax - node.hits) / TERMINAL_NODE_REPAIR_PER_TICK);
+    }
+
+    room.find(FIND_RUINS, {
+        filter: (ruin) => ruin.structure.structureType === STRUCTURE_TERMINAL_NODE,
+    });
+
+    const connected: boolean = Game.map.hasTerminalConnection("W1N1", "W5N3");
+    if (connected) {
+        Game.rooms["W1N1"].terminal?.send(RESOURCE_UTRIUM, 100, "W5N3");
+    }
+
+    const hits: 2000000 = TERMINAL_NODE_HITS;
+    const repair: 400 = TERMINAL_NODE_REPAIR_PER_TICK;
 }
 
 // StructurePortal

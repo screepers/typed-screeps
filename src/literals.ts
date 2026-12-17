@@ -245,7 +245,8 @@ type StructureConstant =
     | STRUCTURE_CONTROLLER
     | STRUCTURE_POWER_BANK
     | STRUCTURE_PORTAL
-    | STRUCTURE_INVADER_CORE;
+    | STRUCTURE_INVADER_CORE
+    | STRUCTURE_TERMINAL_NODE;
 
 type STRUCTURE_EXTENSION = "extension";
 type STRUCTURE_RAMPART = "rampart";
@@ -268,6 +269,7 @@ type STRUCTURE_NUKER = "nuker";
 type STRUCTURE_FACTORY = "factory";
 type STRUCTURE_INVADER_CORE = "invaderCore";
 type STRUCTURE_PORTAL = "portal";
+type STRUCTURE_TERMINAL_NODE = "terminalNode";
 
 // Terrain mask constants
 type TERRAIN_MASK_WALL = 1;
